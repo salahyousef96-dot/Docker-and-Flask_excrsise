@@ -1,6 +1,6 @@
+import requests
 from flask import Flask, request, jsonify
 from pathlib import Path
-import os
 from werkzeug.utils import secure_filename
 
 BASE_DIR = Path(r"D:\Docker-and-Flask_excrsise\router\temp_dir")
@@ -12,6 +12,20 @@ UPLOAD_JAVA_DIR.mkdir(parents=True, exist_ok=True)
 
 UPLOAD_DART_DIR = BASE_DIR / "dart_files"
 UPLOAD_DART_DIR.mkdir(parents=True, exist_ok=True)
+
+UPLOAD_DIRS = {
+    "python": UPLOAD_PYTHON_DIR,
+    "java":   UPLOAD_JAVA_DIR,
+    "dart":   UPLOAD_DART_DIR,
+}
+
+ALLOWED = {"python", "java", "dart"}
+
+EXECUTORS = {
+    "python": "http://127.0.0.1:5001/execute",
+    "java":   "http://127.0.0.1:5002/execute",
+    "dart":   "http://127.0.0.1:5003/execute",
+}
 
 app = Flask(__name__)
 
@@ -29,9 +43,28 @@ def upload_files():
         return jsonify({
             'filename': file.filename,
         })
+    return jsonify({})
 
-'''@app.route("/execute", methods=["GET"])
-def execute():'''
+@app.route("/execute", methods=["GET"])
+def execute():
+    lang = request.args.get("type", "").strip().lower()
+    filename = secure_filename(request.args.get("filename", ""))
+
+    if lang not in EXECUTORS:
+        return jsonify(error=f"type must be one of {sorted(EXECUTORS)}"), 400
+    if not filename:
+        return jsonify(error="filename is required"), 400
+
+    path = UPLOAD_DIRS[lang] / filename
+    if not path.is_file():
+        return {"error": "file not found"}, 404
+
+    with open(path, "rb") as f:
+        exec_response = requests.post(EXECUTORS[lang], files={"file": (path.name, f)},timeout=30)
+
+    print(exec_response.text)
+    return jsonify(exec_response.json()), exec_response.status_code
+
 
 
 if __name__ == '__main__':
