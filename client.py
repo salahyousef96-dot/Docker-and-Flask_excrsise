@@ -3,7 +3,7 @@ import os
 
 UPLOAD_URL = 'http://127.0.0.1:5000/upload'
 EXEC_URL = 'http://127.0.0.1:5000/execute'
-path = 'D:/Docker-and-Flask_excrsise/code_files'
+path = os.path.join(os.path.dirname(__file__), 'code_files')
 
 EXT_TO_LANG = {".py": "python", ".java": "java", ".dart": "dart"}
 

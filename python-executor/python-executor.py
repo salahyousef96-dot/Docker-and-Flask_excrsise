@@ -6,7 +6,7 @@ from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
 
-FOLDER = "D:/Docker-and-Flask_excrsise/python-executor/run_dir"
+FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "run_dir")
 os.makedirs(FOLDER, exist_ok=True)
 
 
@@ -41,4 +41,4 @@ def execute():
 
 
 if __name__ == '__main__':
-    app.run(port=5001, debug=True, use_reloader=False)
+    app.run(host="0.0.0.0",port=5001, debug=True, use_reloader=False)

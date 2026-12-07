@@ -5,7 +5,7 @@ from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
 
-FOLDER = "D:/Docker-and-Flask_excrsise/dart-executor/run_dir"
+FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "run_dir")
 os.makedirs(FOLDER, exist_ok=True)
 
 
@@ -16,22 +16,22 @@ def execute():
         return jsonify(error="no file"), 400
 
     name = secure_filename(file.filename)
-    if not name.endswith(".dart"):
-        return jsonify(error="file must be .dart"), 400
+    if not name.endswith(".java"):
+        return jsonify(error="file must be .java"), 400
 
     path = os.path.join(FOLDER, name)
     file.save(path)
 
     try:
         result = subprocess.run(
-            ["dart", "run", path],
+            ["java", path],
             capture_output=True,
             text=True,
-            timeout=30,
+            timeout=20,
             cwd=FOLDER,
         )
     except subprocess.TimeoutExpired:
-        return jsonify(error="timeout (30s)"), 408
+        return jsonify(error="timeout (20s)"), 408
 
     return jsonify(
         stdout=result.stdout,
@@ -40,4 +40,4 @@ def execute():
 
 
 if __name__ == '__main__':
-    app.run(port=5003, debug=True, use_reloader=False)
+    app.run(host="0.0.0.0",port=5002, debug=True, use_reloader=False)

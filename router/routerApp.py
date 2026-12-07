@@ -3,7 +3,11 @@ from flask import Flask, request, jsonify
 from pathlib import Path
 from werkzeug.utils import secure_filename
 
-BASE_DIR = Path(r"D:\Docker-and-Flask_excrsise\router\temp_dir")
+DIR = Path(__file__).resolve().parent
+
+BASE_DIR = DIR / "temp_dir"
+BASE_DIR.mkdir(parents=True, exist_ok=True)
+
 UPLOAD_PYTHON_DIR = BASE_DIR / "python_files"
 UPLOAD_PYTHON_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -22,9 +26,9 @@ UPLOAD_DIRS = {
 ALLOWED = {"python", "java", "dart"}
 
 EXECUTORS = {
-    "python": "http://127.0.0.1:5001/execute",
-    "java":   "http://127.0.0.1:5002/execute",
-    "dart":   "http://127.0.0.1:5003/execute",
+    "python": "http://python-executor:5001/execute",
+    "java":   "http://java-executor:5002/execute",
+    "dart":   "http://dart-executor:5003/execute",
 }
 
 app = Flask(__name__)
@@ -68,7 +72,7 @@ def execute():
 
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(host="0.0.0.0",port=5000 ,debug=True)
 
 
 
